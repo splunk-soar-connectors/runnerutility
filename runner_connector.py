@@ -47,7 +47,9 @@ class RunnerConnector(phantom.BaseConnector):
         try:
             message = str(value)
         except Exception as e:
-            self.debug_print(f"Exception occurred while converting message into string. Exception: {e}")
+            self.debug_print(
+                f"Exception occurred while converting message into string. Exception: {e}"
+            )
             return
         if is_debug and not self.print_debug:
             return
@@ -122,13 +124,21 @@ class RunnerConnector(phantom.BaseConnector):
             self.__print(f"POST payload: {dictionary}")
             return None
 
-    def _create_artifact(self, comment, unit, duration, playbook, scope, container, input_data, priority=False):
+    def _create_artifact(
+        self, comment, unit, duration, playbook, scope, container, input_data, priority=False
+    ):
         self.__print("Start", True)
         container_id = container
         if not container:
             container_id = self.get_container_id()
         artifact_dict = {
-            "cef": {"comment": comment, "durationUnit": unit, "duration": duration, "playbook": playbook, "scope": scope},
+            "cef": {
+                "comment": comment,
+                "durationUnit": unit,
+                "duration": duration,
+                "playbook": playbook,
+                "scope": scope,
+            },
             "container_id": container_id,
             "label": "pending",
             "name": "scheduled playbook",
@@ -148,7 +158,9 @@ class RunnerConnector(phantom.BaseConnector):
             else:
                 return False
         else:
-            self.__print("Artifact details are for an immediate execution, skipping artifact generation")
+            self.__print(
+                "Artifact details are for an immediate execution, skipping artifact generation"
+            )
             return artifact_dict
 
     def _disable_artifact(self, container, reason):
@@ -202,7 +214,9 @@ class RunnerConnector(phantom.BaseConnector):
         self.__print("Start", True)
         playbook_json = None
         if "/" not in playbook:
-            self.__print(f"Playbook format is incorrect. {playbook} should be of the format <repo name>/<playbook name>")
+            self.__print(
+                f"Playbook format is incorrect. {playbook} should be of the format <repo name>/<playbook name>"
+            )
             return playbook_json
         playbook_string = playbook.split("/")
         repo = playbook_string[0]
@@ -238,11 +252,17 @@ class RunnerConnector(phantom.BaseConnector):
         unit = artifact["cef"]["durationUnit"]
         duration = artifact["cef"]["duration"]
         if unit == "Minutes":
-            expiration = datetime.strptime(artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(minutes=int(duration))
+            expiration = datetime.strptime(
+                artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ"
+            ) + timedelta(minutes=int(duration))
         elif unit == "Hours":
-            expiration = datetime.strptime(artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(hours=int(duration))
+            expiration = datetime.strptime(
+                artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ"
+            ) + timedelta(hours=int(duration))
         elif unit == "Days":
-            expiration = datetime.strptime(artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ") + timedelta(days=int(duration))
+            expiration = datetime.strptime(
+                artifact["create_time"], "%Y-%m-%dT%H:%M:%S.%fZ"
+            ) + timedelta(days=int(duration))
         self.__print(f"Current time: {datetime.utcnow()}", True)
         self.__print(f"Expiration time: {expiration}", True)
         self.__print(f"Creation time: {artifact['create_time']}", True)
@@ -266,7 +286,12 @@ class RunnerConnector(phantom.BaseConnector):
             container_id = int(artifact["container_id"])
         except:
             container_id = int(artifact["container"])
-        data = {"container_id": container_id, "playbook_id": artifact["cef"]["playbook"], "scope": artifact["cef"]["scope"], "run": "true"}
+        data = {
+            "container_id": container_id,
+            "playbook_id": artifact["cef"]["playbook"],
+            "scope": artifact["cef"]["scope"],
+            "run": "true",
+        }
         try:
             data["inputs"] = artifact["cef"]["inputs"]
         except:
@@ -335,7 +360,9 @@ class RunnerConnector(phantom.BaseConnector):
         else:
             self.__print(f"Failed to reach test url: {test_url}\nCheck your hostname config value")
             self.__print("Failed connection test")
-            return action_result.set_status(phantom.APP_ERROR, f"Failed to reach test url {test_url}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failed to reach test url {test_url}"
+            )
 
     def _process_input_data(self, param):
         self.__print("Start", True)
@@ -351,7 +378,9 @@ class RunnerConnector(phantom.BaseConnector):
                         temp = json.loads(temp)
                         input_data = temp
                     except:
-                        self.__print("Input data was provided but could not be loaded as json. Please check the input data format.")
+                        self.__print(
+                            "Input data was provided but could not be loaded as json. Please check the input data format."
+                        )
                         self.__print(param.get("input_data"))
                         self.set_status(phantom.APP_ERROR, "Artifact creation failed")
                         return phantom.APP_ERROR
@@ -382,10 +411,14 @@ class RunnerConnector(phantom.BaseConnector):
         if artifact_count is not None:
             action_result.add_data({"runner_artifact_count": artifact_count})
             self.__print(f"Runner artifact count: {artifact_count}", True)
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully completed artifact count")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Successfully completed artifact count"
+            )
         else:
             self.__print("Failed to retrieve runner artifact count")
-            return action_result.set_status(phantom.APP_ERROR, "Failed to retrieve runner artifact count")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to retrieve runner artifact count"
+            )
 
     def _handle_schedule_playbook(self, param, action_result):
         self.__print("Start", True)
@@ -411,10 +444,14 @@ class RunnerConnector(phantom.BaseConnector):
             priority = param.get("high_priority")
             if input_data == phantom.APP_ERROR:
                 return phantom.APP_ERROR
-            if not self._create_artifact(comment, unit, duration, playbook, scope, container, input_data, priority):
+            if not self._create_artifact(
+                comment, unit, duration, playbook, scope, container, input_data, priority
+            ):
                 return action_result.set_status(phantom.APP_ERROR, "Artifact creation failed")
             self._add_waiting_tag()
-            return action_result.set_status(phantom.APP_SUCCESS, "Successfully completed execution delay")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "Successfully completed execution delay"
+            )
         except Exception as e:
             self.__print("Action failed with exception")
             self.__print(e)
@@ -440,7 +477,9 @@ class RunnerConnector(phantom.BaseConnector):
             input_data = self._process_input_data(param)
             if input_data == phantom.APP_ERROR:
                 return phantom.APP_ERROR
-            execution_data = self._create_artifact(None, None, None, playbook, scope, container, input_data)
+            execution_data = self._create_artifact(
+                None, None, None, playbook, scope, container, input_data
+            )
             if not self._run_playbook(execution_data):
                 return action_result.set_status(phantom.APP_ERROR, "Playbook execution failed")
             return action_result.set_status(phantom.APP_SUCCESS, "Successfully completed execution")
