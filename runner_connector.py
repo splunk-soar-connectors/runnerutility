@@ -153,10 +153,7 @@ class RunnerConnector(phantom.BaseConnector):
             self.__print(f"Posting artifact: {artifact_dict}", True)
             uri = "rest/artifact"
             response = self._post_rest_data(uri, artifact_dict)
-            if response is not None:
-                return True
-            else:
-                return False
+            return response is not None
         else:
             self.__print(
                 "Artifact details are for an immediate execution, skipping artifact generation"
