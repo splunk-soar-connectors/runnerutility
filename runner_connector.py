@@ -281,7 +281,7 @@ class RunnerConnector(phantom.BaseConnector):
         uri = "rest/playbook_run"
         try:
             container_id = int(artifact["container_id"])
-        except:
+        except BaseException:
             container_id = int(artifact["container"])
         data = {
             "container_id": container_id,
@@ -291,7 +291,7 @@ class RunnerConnector(phantom.BaseConnector):
         }
         try:
             data["inputs"] = artifact["cef"]["inputs"]
-        except:
+        except BaseException:
             pass
         self.__print(f"Playbook run payload: {data}", True)
         result = self._post_rest_data(uri, data)
@@ -347,7 +347,7 @@ class RunnerConnector(phantom.BaseConnector):
             else:
                 response = phantom.requests.get(test_url, verify=self._verify_server_cert)
             self.__print(response.status_code, True)
-        except:
+        except BaseException:
             pass
         if response and 199 < response.status_code < 300:
             version = json.loads(response.text)["version"]
@@ -369,19 +369,19 @@ class RunnerConnector(phantom.BaseConnector):
             if input_data:
                 try:
                     input_data = json.loads(input_data)
-                except:
+                except BaseException:
                     try:
                         temp = input_data.replace("'", '"')
                         temp = json.loads(temp)
                         input_data = temp
-                    except:
+                    except BaseException:
                         self.__print(
                             "Input data was provided but could not be loaded as json. Please check the input data format."
                         )
                         self.__print(param.get("input_data"))
                         self.set_status(phantom.APP_ERROR, "Artifact creation failed")
                         return phantom.APP_ERROR
-        except:
+        except BaseException:
             pass
         return input_data
 
@@ -393,13 +393,13 @@ class RunnerConnector(phantom.BaseConnector):
             playbook_filter = param.get("playbook_filter")
             if playbook_filter:
                 url_params.append(f'_filter_cef__playbook="{playbook_filter}"')
-        except:
+        except BaseException:
             pass
         try:
             label_filter = param.get("label_filter")
             if label_filter:
                 url_params.append(f'_filter_label="{label_filter}"')
-        except:
+        except BaseException:
             pass
         endpoint = f"{'/'.join(path_values)}?{'&'.join(url_params)}"
         self.__print(endpoint, is_debug=True)
@@ -530,7 +530,7 @@ class RunnerConnector(phantom.BaseConnector):
         try:
             limit = int(self.get_config().get("playbook_limit"))
             self.__print(f"Execution limit set to {limit}")
-        except:
+        except BaseException:
             limit = 4
             self.__print("Failed to retrieve execution limit from config. Defaulting to 4")
         try:
@@ -565,7 +565,7 @@ class RunnerConnector(phantom.BaseConnector):
             token = config.get("cluster_api_token")
             self.headers = {"ph-auth-token": token}
             self.__print("API token provided. Using token authed session")
-        except:
+        except BaseException:
             self.__print("No API token provided. Using inherited session from phantom.requests")
             self.headers = {}
         if self.headers:
