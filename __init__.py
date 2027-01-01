@@ -1,4 +1,4 @@
-# File: __init__.py
+# This source file is __init__.py.
 #
 # Copyright (c) Mhike, 2022-2026
 #

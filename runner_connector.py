@@ -1,4 +1,4 @@
-# File: runner_connector.py
+# This source file is runner_connector.py.
 #
 # Copyright (c) Mhike, 2022-2026
 #
